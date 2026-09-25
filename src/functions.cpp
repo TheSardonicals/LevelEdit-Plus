@@ -1,6 +1,7 @@
 #include "functions.h"
 
 #include <cctype>
+#include <system_error>
 
 void ShowError(char* title, string message, string log, bool show_sdl_error){
     string error_string = "";
@@ -87,6 +88,30 @@ string AssetFileName(string const & key, string const & source_path){
 
     string extension = FileExtension(source_path);
     return name + (extension.empty() ? ".bmp" : extension);
+}
+
+string ResolveAssetPath(string const & map_directory, string const & filepath){
+    error_code error;
+
+    if (fs::exists(filepath, error)){
+        return filepath;
+    }
+
+    if (!map_directory.empty()){
+        string beside = map_directory + "/" + filepath;
+        if (fs::exists(beside, error)){
+            return beside;
+        }
+
+        size_t slash = filepath.find_last_of("/\\");
+        string leaf = (slash == string::npos) ? filepath : filepath.substr(slash + 1);
+        string in_assets = map_directory + "/assets/" + leaf;
+        if (fs::exists(in_assets, error)){
+            return in_assets;
+        }
+    }
+
+    return filepath;
 }
 
 map<string, string> GetPaths(){
