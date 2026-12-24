@@ -90,6 +90,26 @@ string AssetFileName(string const & key, string const & source_path){
     return name + (extension.empty() ? ".bmp" : extension);
 }
 
+// A path under a game's own assets folder, and nowhere above it.
+static bool IsGameAssetPath(string const & path){
+    return path.compare(0, 7, "assets/") == 0 && path.find("..") == string::npos;
+}
+
+string MapAssetPath(string const & map_name, string const & key,
+                    string const & source_path, string const & previous){
+    if (IsGameAssetPath(previous)) return previous;
+
+    string from_key = key + FileExtension(source_path);
+    if (IsGameAssetPath(from_key)) return from_key;
+
+    return "exports/" + map_name + "/assets/" + AssetFileName(key, source_path);
+}
+
+string ExportedAssetPath(string const & map_name, string const & map_path){
+    if (IsGameAssetPath(map_path)) return "exports/" + map_name + "/" + map_path;
+    return map_path;
+}
+
 string ResolveAssetPath(string const & map_directory, string const & filepath){
     error_code error;
 

@@ -57,9 +57,13 @@ void ToJson::SaveToJson(string name, map<string, vector<GameTile *>> tile_cache,
                        ? previous[key] : json::object();
 
         // Keeps the source image's own extension, so a PNG tile stays a PNG in the
-        // export rather than being written as a .bmp that is not one. Folders in a
-        // key become part of the filename, because an export is one flat directory.
-        out["filepath"] = "exports/" + name + "/assets/" + AssetFileName(key, entry.second[0]->filepath);
+        // export rather than being written as a .bmp that is not one. A path that
+        // belongs to a game is left alone: see MapAssetPath.
+        string was;
+        if (out.contains("filepath") && out["filepath"].is_string()){
+            was = out["filepath"].get<string>();
+        }
+        out["filepath"] = MapAssetPath(name, key, entry.second[0]->filepath, was);
 
         // What the tile means - written only once someone has actually said. An
         // empty list from an author is kept: it says "this tile means nothing
@@ -119,9 +123,8 @@ void ToJson::ExportMX(map<string, vector<GameTile *>> tile_cache, string filenam
     //
     // One copy per tile type rather than per placement: every placement of a tile
     // shares the same source .bmp, so copying per placement just re-copies the same
-    // file over and over. Each copy is named by the tile cache key, the same name
-    // SaveToJson writes into "filepath", so the saved map and the copied art always
-    // agree on what the file is called.
+    // file over and over. Each copy goes where SaveToJson's "filepath" says, so the
+    // saved map and the copied art always agree on what the file is called.
     //
     // copy() onto a directory is not used here: it reports "File exists" against an
     // existing destination directory on some standard library versions, so the export
@@ -134,7 +137,7 @@ void ToJson::ExportMX(map<string, vector<GameTile *>> tile_cache, string filenam
 
         // Every placement of a type shares one image, so the first one stands in.
         GameTile * tile = it.second[0];
-        string destination = tile_dir + "/" + AssetFileName(it.first, tile->filepath);
+        string destination = ExportedAssetPath(filename, json_blocks["tiles"][it.first]["filepath"].get<string>());
 
         // Re-exporting a project should not trip over the assets a previous export
         // already put there.
@@ -143,6 +146,7 @@ void ToJson::ExportMX(map<string, vector<GameTile *>> tile_cache, string filenam
         }
 
         error_code error;
+        experimental::filesystem::create_directories(experimental::filesystem::path(destination).parent_path(), error);
         experimental::filesystem::copy_file(tile->filepath, destination, error);
 
         if (error){

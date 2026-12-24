@@ -38,6 +38,19 @@ string AssetKey(string const & path);
 // directory: "tiles/grass" with a .png source gives "tiles_grass.png".
 string AssetFileName(string const & key, string const & source_path);
 
+// The path a saved map gives for a tile's image.
+//
+// A path that belongs to a game ("assets/tiles/grass.png", relative to the game's
+// own folder) is kept as it is, so the map can go straight back to that game.
+// Art under resources/assets/ is laid out the way the game has it, so it is
+// written the same way. Everything else gets the editor's own export path.
+// `previous` is what the opened map said, or empty for a new tile.
+string MapAssetPath(string const & map_name, string const & key,
+                    string const & source_path, string const & previous);
+
+// Where an export puts the image a map calls `map_path`: under the map's folder.
+string ExportedAssetPath(string const & map_name, string const & map_path);
+
 // Where a map's tile image actually is on disk. A map records the path the tool
 // that wrote it used, which is not always where the file sits when the map is
 // opened here, so three places are tried in order:
