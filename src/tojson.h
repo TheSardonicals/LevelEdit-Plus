@@ -32,6 +32,9 @@ ToJson();
 
 void SaveToJson(string, map<string, vector<GameTile *>>, map<string, TileType>);  //Function used to write json to
 void ImportMX(string);
+
+// The file the map was last loaded from or saved to, without folder or extension.
+string file_name;
 void ExportMX(map<string, vector<GameTile *>>, string);
 void SaveMXProject(map<string, bool>, string);
 json LoadMXProject(string);
