@@ -44,7 +44,7 @@ every placement of that type.
 
 | Key | Meaning |
 | --- | --- |
-| `filepath` | The image to draw. |
+| `filepath` | The image to draw. A path starting `assets/` is relative to the game's own folder, and the editor keeps it when it saves. Art in `resources/assets/` is written the same way. Any other tile gets `exports/<Name>/assets/...`. |
 | `flags` | What the tile *means* (version 3). See below. |
 | `collision` | A blocking box smaller than the art (version 3). See below. |
 | `locations` | Every placement of the tile. |

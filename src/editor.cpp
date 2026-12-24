@@ -318,10 +318,17 @@ void Editor::LoadMX(){
             }
         }
 
+        // Where this tile's image really is. A map written elsewhere records the
+        // path its own tool used - a map generated for the game names its art
+        // "assets/<folder>/<file>.png", relative to the game, not to the editor -
+        // so the path is resolved against the map's own folder as well.
+        const string art = ResolveAssetPath("exports/" + gui->tileset_name,
+                                            entry.value("filepath", string("")));
+
         for (auto& locations : json_handler->json_blocks["tiles"][tile.key()]["locations"].items()){
             //cout << locations.value() << endl;
             //cout << json_handler->json_blocks["tiles"][tile.key()]["filepath"] << endl;
-            GameTile * imported = new GameTile(cache, json_handler->json_blocks["tiles"][tile.key()]["filepath"], locations.value()[0], locations.value()[1], locations.value()[2], locations.value()[3]);
+            GameTile * imported = new GameTile(cache, art, locations.value()[0], locations.value()[1], locations.value()[2], locations.value()[3]);
 
             // Filed under the key the map wrote it as, which need not match the
             // image's filename - it carries the asset's folders with it.
