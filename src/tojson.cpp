@@ -24,6 +24,7 @@ void ToJson::ImportMX(string filepath){
 
     std::ifstream f(mx_file);
     this->json_blocks = json::parse(f);
+    this->file_name = filepath;
 
     // Uncomment to see output of the json parse
     //cout << json_blocks.dump() << endl;
@@ -31,7 +32,16 @@ void ToJson::ImportMX(string filepath){
 }
 
 void ToJson::SaveToJson(string name, map<string, vector<GameTile *>> tile_cache, map<string, TileType> tile_types){
-    this->json_blocks["name"] = name;
+    // A game's map can have a title of its own ("The Hoarpit" in hoarpit.mx), which
+    // the game shows, so it is kept. A name that is only the file's follows the file.
+    string title;
+    if (json_blocks.contains("name") && json_blocks["name"].is_string()){
+        title = json_blocks["name"].get<string>();
+    }
+    if (title.empty() || title == file_name){
+        this->json_blocks["name"] = name;
+    }
+    this->file_name = name;
     this->json_blocks["formatVersion"] = kMXFormatVersion;
 
     // The "tiles" object is rebuilt from the editor's tiles on every save. It used to
